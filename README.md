@@ -24,6 +24,7 @@ Then go to http://localhost:8123.
 | Let go of a mossy ceiling | Jump or Roll | JUMP or ROLL |
 | Pause | P or Esc (Q in the pause menu goes to the map) | ❚❚ button |
 | Mute | M | Speaker button |
+| Skip a conversation or story | Esc | Skip button |
 
 ## World 1: the Hollow Log
 
@@ -46,12 +47,12 @@ Then go to http://localhost:8123.
 - **Moves:** run, jump, roll (smashes crumbly bark and knocks spiders flying), climb mossy walls, cling to and crawl along mossy ceilings, swim, and glide with a dandelion.
 - **Collectibles:** berries (50 = extra life), golden berries (+1 life), keys for hidden bonus rooms, dandelion glide and firefly glow power-ups.
 - **Hazards:** bramble thorns and spiders that drop on silk threads. Spiders shake before they drop and fall on a steady rhythm, so you can time them.
-- **Puzzle doors (no hints, no skips):** mazes up to 15×15 and join-the-dots pictures (woodlouse, leaf, toadstool, acorn) where a wrong dot snaps the thread.
+- **Puzzle doors (no hints, no skips):** branching mazes from 14×14 up to 18×18, with the goal hidden somewhere along the edge, and join-the-dots pictures (woodlouse, leaf, toadstool, acorn) where a wrong dot snaps the thread.
 - **Lives and checkpoints:** 3 lives, game over at zero. Glowing mushrooms are checkpoints, all on solid ground.
 - **Cute on purpose:** big sparkly eyes, rosy cheeks, blinking, a sleepy "z z z" if you leave your woodlouse alone, squash-and-stretch jumps, little hearts when you pick up berries.
 - **Music** that changes from calm to tense near danger. All sound is generated in code, so there are no audio files.
 
-All art is drawn in code (smooth cartoon shapes, bold outlines, bramble greens), so there are no image files either.
+All art is drawn in code (rounded cartoon shapes, bold outlines, a soft muted palette), so there are no image files either.
 
 ## Project layout
 

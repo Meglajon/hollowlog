@@ -56,7 +56,7 @@ window.HL = window.HL || {};
     // puzzle door 1: maze
     R(63, 2, 63, 12, '#');
     R(63, 13, 63, 14, 'D');
-    E('door', 63, 13, { kind: 'maze', seed: 1107 });
+    E('door', 63, 13, { kind: 'maze', seed: 1107, size: 14 });
 
     // mossy ceiling over a wide thorn pit
     R(64, 2, 76, 10, '#');

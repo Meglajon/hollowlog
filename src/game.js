@@ -197,7 +197,7 @@
       G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 45, max: 45, color, grav: -0.01, size: size * (0.7 + Math.random() * 0.6), shape });
     }
   }
-  function floater(x, y, text, color = '#fff3c4') { G.floaters.push({ x, y, text, color, life: 80 }); }
+  function floater(x, y, text, color = '#f3ecd0') { G.floaters.push({ x, y, text, color, life: 80 }); }
 
   function crumble(tx, ty) {
     const stack = [[tx, ty]];
@@ -205,7 +205,7 @@
       const [x, y] = stack.pop();
       if (tile(x, y) !== 'x') continue;
       setTile(x, y, ' ');
-      burst(x * TS + 16, y * TS + 16, 6, '#a77544', 4, 50, 0.3, 4);
+      burst(x * TS + 16, y * TS + 16, 6, '#937558', 4, 50, 0.3, 4);
       stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
     A.sfx('crumble');
@@ -262,12 +262,12 @@
     const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
     const wasInWater = p.inWater;
     p.inWater = tile(Math.floor(cx / TS), Math.floor((p.y + p.h * 0.8) / TS)) === '~';
-    if (p.inWater !== wasInWater && (p.vy > 2 || p.leap > 0)) { A.sfx('splash'); burst(cx, cy - 6, 10, 'rgba(200,240,240,0.9)', 3, 30, 0.2, 2.5); }
+    if (p.inWater !== wasInWater && (p.vy > 2 || p.leap > 0)) { A.sfx('splash'); burst(cx, cy - 6, 10, 'rgba(208,232,232,0.9)', 3, 30, 0.2, 2.5); }
 
     p.sq += (1 - p.sq) * 0.2;
     if (p.onGround && p.mode === 'normal' && !p.rolling && !dir && !jumpHeld && !rollHeld && Math.abs(p.vx) < 0.2) {
       p.idleT++;
-      if (p.idleT > 420 && p.idleT % 70 === 0) G.floaters.push({ x: p.x + p.w / 2 + 12, y: p.y - 6, text: p.idleT % 140 ? 'z' : 'Z', color: '#cfe3ff', life: 70 });
+      if (p.idleT > 420 && p.idleT % 70 === 0) G.floaters.push({ x: p.x + p.w / 2 + 12, y: p.y - 6, text: p.idleT % 140 ? 'z' : 'Z', color: '#d9e5f5', life: 70 });
     } else p.idleT = 0;
     if (p.mode === 'wall') updateWall(p, dir, jp, rp);
     else if (p.mode === 'ceil') updateCeil(p, dir, jp, rp);
@@ -331,7 +331,7 @@
       if (fallSpeed > 0) {
         p.onGround = true;
         if (!wasGround && fallSpeed > 3) p.sq = Math.max(0.68, 1 - fallSpeed * 0.035);
-        if (!wasGround && fallSpeed > 7) burst(p.x + p.w / 2, p.y + p.h, 6, '#8a6a4a', 2, 25, 0.1, 2.5);
+        if (!wasGround && fallSpeed > 7) burst(p.x + p.w / 2, p.y + p.h, 6, '#7d6a57', 2, 25, 0.1, 2.5);
       } else if (hy.c === 'M' && !p.rolling && !p.inWater) {
         p.mode = 'ceil'; p.vy = 0; p.vx = 0; return;
       }
@@ -382,7 +382,7 @@
     if (p.invuln > 0 || p.dead) return;
     p.dead = 55; p.vy = -7; p.mode = 'normal'; p.rolling = false;
     A.sfx('hurt');
-    burst(p.x + p.w / 2, p.y + p.h / 2, 14, '#c9d3dd', 4, 40, 0.15, 3);
+    burst(p.x + p.w / 2, p.y + p.h / 2, 14, '#cdd3d9', 4, 40, 0.15, 3);
     G.lives--;
   }
 
@@ -414,7 +414,7 @@
       if ((p.rolling && Math.abs(p.vx) > 3.4) || stomp) {
         s.dead = true; s.vy = -6; s.vx = (p.vx >= 0 ? 1 : -1) * 3;
         A.sfx('stomp');
-        burst(s.cx, s.y, 10, '#d8d0e8', 3, 30, 0.1, 2); cuteBurst(s.cx, s.y - 10, 3, 'sparkle', '#fff2a8', 5);
+        burst(s.cx, s.y, 10, '#dad5e3', 3, 30, 0.1, 2); cuteBurst(s.cx, s.y - 10, 3, 'sparkle', '#eee6b9', 5);
         if (stomp) { p.vy = -8; p.bounce = true; }
       } else if (p.invuln === 0) { hurt(); return; }
     }
@@ -429,7 +429,7 @@
           G.checkpoint = it;
           for (const o of G.items) if (o.type === 'checkpoint') o.active = false;
           it.active = true;
-          A.sfx('checkpoint'); burst(ix, iy - 10, 16, '#ffcf6a', 3, 45, 0.02, 2.5); cuteBurst(ix, iy - 20, 4, 'sparkle', '#fff6c2', 5);
+          A.sfx('checkpoint'); burst(ix, iy - 10, 16, '#e1c488', 3, 45, 0.02, 2.5); cuteBurst(ix, iy - 20, 4, 'sparkle', '#f3edce', 5);
           floater(ix, iy - 46, 'Checkpoint!');
         }
         continue;
@@ -438,10 +438,10 @@
       if (Math.hypot(pc.x - ix, pc.y - iy) > 24) continue;
       it.taken = true;
       if (it.type === 'berry') {
-        G.berries++; A.sfx('berry'); burst(ix, iy, 6, '#b05a9a', 2, 25, 0.05, 2); cuteBurst(ix, iy - 4, 1, 'heart', '#ff8fb1', 4);
+        G.berries++; A.sfx('berry'); burst(ix, iy, 6, '#9f6b92', 2, 25, 0.05, 2); cuteBurst(ix, iy - 4, 1, 'heart', '#e9a5ba', 4);
         if (G.berries % 50 === 0) { G.lives++; A.sfx('life'); floater(ix, iy - 20, '+1 life!'); }
       } else if (it.type === 'goldberry') {
-        G.lives++; A.sfx('life'); burst(ix, iy, 16, '#f2c230', 3, 40, 0.05, 2.5); cuteBurst(ix, iy, 5, 'heart', '#ff7aa2', 5); floater(ix, iy - 20, '+1 life!');
+        G.lives++; A.sfx('life'); burst(ix, iy, 16, '#cbae57', 3, 40, 0.05, 2.5); cuteBurst(ix, iy, 5, 'heart', '#e495ad', 5); floater(ix, iy - 20, '+1 life!');
       } else if (it.type === 'key') {
         G.hasKey = true; A.sfx('key'); floater(ix, iy - 20, 'A key! It opens a locked door.');
       } else if (it.type === 'dandelion') {
@@ -489,7 +489,7 @@
     d.solved = true;
     for (let ty = d.y; ty <= d.ty1; ty++) setTile(d.x, ty, ' ');
     A.sfx('door');
-    burst(d.x * TS + 16, d.y * TS + 32, 20, '#c99a5c', 3, 50, 0.2, 3.5);
+    burst(d.x * TS + 16, d.y * TS + 32, 20, '#b39772', 3, 50, 0.2, 3.5);
   }
 
   function updateSpiders() {
@@ -597,18 +597,18 @@
   function stunBoss(b) {
     b.state = 'stunned'; b.timer = [150, 120, 100][3 - b.hp] || 100;
     G.shake = 14; A.sfx('crumble');
-    burst(b.hx + b.dir * 18, b.floorY - 10, 16, '#a77544', 4, 45, 0.25, 4);
-    cuteBurst(b.hx, b.hy - 26, 3, 'sparkle', '#fff2a8', 5);
-    if (!b.hinted) { b.hinted = true; G.floaters.push({ x: b.hx - b.dir * 60, y: b.floorY - 90, text: "It's dizzy! Jump on its head!", color: '#c9f29a', life: 150 }); }
+    burst(b.hx + b.dir * 18, b.floorY - 10, 16, '#937558', 4, 45, 0.25, 4);
+    cuteBurst(b.hx, b.hy - 26, 3, 'sparkle', '#eee6b9', 5);
+    if (!b.hinted) { b.hinted = true; G.floaters.push({ x: b.hx - b.dir * 60, y: b.floorY - 90, text: "It's dizzy! Jump on its head!", color: '#c8e0ac', life: 150 }); }
   }
   function hitBoss(b) {
     b.hp--; b.flash = 40; G.shake = 10;
-    A.sfx('stomp'); burst(b.hx, b.hy, 14, '#ffd84a', 4, 40, 0.1, 3);
+    A.sfx('stomp'); burst(b.hx, b.hy, 14, '#dbc36e', 4, 40, 0.1, 3);
     if (b.hp <= 0) {
       b.dead = true; b.state = 'dead';
       for (let ty = b.fy - 3; ty <= b.fy - 1; ty++) setTile(b.exitGateX, ty, ' ');
       A.sfx('win');
-      for (const s of bossSegments(b)) burst(s.x, s.y, 6, '#d06a36', 3, 50, 0.2, 3);
+      for (const s of bossSegments(b)) burst(s.x, s.y, 6, '#b17455', 3, 50, 0.2, 3);
       S.dialog.start(bossOutro());
     } else { b.state = 'recover'; b.timer = 40; }
   }
@@ -685,7 +685,7 @@
   function drawDarkness(cx, cy) {
     dctx.globalCompositeOperation = 'source-over';
     dctx.clearRect(0, 0, VW, VH);
-    dctx.fillStyle = 'rgba(6,3,1,0.95)'; dctx.fillRect(0, 0, VW, VH);
+    dctx.fillStyle = 'rgba(5,3,2,0.95)'; dctx.fillRect(0, 0, VW, VH);
     dctx.globalCompositeOperation = 'destination-out';
     const hole = (x, y, r) => {
       x -= cx; y -= cy;
@@ -738,7 +738,7 @@
     if (G.npc) {
       const n = G.npc;
       HL.drawSnail(ctx, n.x * TS + 16, (n.y + 1) * TS, t, -1);
-      if (!n.talked) HL.text(ctx, '!', n.x * TS + 22, n.y * TS - 34 + Math.sin(t * 0.1) * 3, 22, '#ffe08a');
+      if (!n.talked) HL.text(ctx, '!', n.x * TS + 22, n.y * TS - 34 + Math.sin(t * 0.1) * 3, 22, '#e8d5a1');
     }
     for (const s of G.spiders) {
       if (!visible(s.cx, s.y) || s.y > L.h * TS + 40) continue;
@@ -783,44 +783,44 @@
 
   function drawHUD() {
     HL.roundRect(ctx, 12, 12, 276, 44, 12);
-    ctx.fillStyle = 'rgba(36,20,11,0.7)'; ctx.fill();
+    ctx.fillStyle = 'rgba(31,21,16,0.7)'; ctx.fill();
     HL.drawWoodlouse(ctx, { x: 36, y: 34, mode: 'ball', roll: 0, scale: 0.9 });
-    HL.text(ctx, '× ' + G.lives, 58, 35, 20, '#fff3d6', 'left');
+    HL.text(ctx, '× ' + G.lives, 58, 35, 20, '#f7f0de', 'left');
     // keep the berry count clear of the lives, however many lives there are
     ctx.font = 'bold 20px "Trebuchet MS", "Segoe UI", sans-serif';
     const bx = Math.max(122, 58 + ctx.measureText('× ' + G.lives).width + 18);
     HL.drawBerry(ctx, bx, 33, 0, false);
-    HL.text(ctx, `${G.berries}/${G.totalBerries}`, bx + 16, 35, 20, '#fff3d6', 'left');
+    HL.text(ctx, `${G.berries}/${G.totalBerries}`, bx + 16, 35, 20, '#f7f0de', 'left');
     let ix = bx + 92;
     if (G.hasKey) { HL.drawKey(ctx, ix, 34, 0, 1); ix += 26; }
     if (G.hasGlide) { HL.drawDandelion(ctx, ix, 36, T, 0.75); ix += 26; }
     if (G.hasFirefly) HL.drawFirefly(ctx, ix, 34, T, 0.7);
-    HL.text(ctx, G.level.name, VW / 2, 30, 18, '#ffe7b5');
+    HL.text(ctx, G.level.name, VW / 2, 30, 18, '#f0e2c4');
     const b = G.boss;
     if (b && b.active && !b.dead) {
-      HL.text(ctx, 'Gnasher', VW / 2 - 60, 58, 15, '#ffb08a', 'right');
+      HL.text(ctx, 'Gnasher', VW / 2 - 60, 58, 15, '#e8b8a1', 'right');
       for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = i < b.hp ? '#d06a36' : 'rgba(60,30,20,0.7)';
+        ctx.fillStyle = i < b.hp ? '#b17455' : 'rgba(52,34,28,0.7)';
         ctx.beginPath(); ctx.ellipse(VW / 2 - 40 + i * 30, 58, 12, 9, 0, 0, TAU); ctx.fill();
         ctx.strokeStyle = HL.OUT; ctx.lineWidth = 2; ctx.stroke();
       }
     }
-    drawRoundButton(PAUSE, () => { ctx.fillStyle = '#fff3d6'; ctx.fillRect(PAUSE.x - 6, PAUSE.y - 7, 4, 14); ctx.fillRect(PAUSE.x + 2, PAUSE.y - 7, 4, 14); });
+    drawRoundButton(PAUSE, () => { ctx.fillStyle = '#f7f0de'; ctx.fillRect(PAUSE.x - 6, PAUSE.y - 7, 4, 14); ctx.fillRect(PAUSE.x + 2, PAUSE.y - 7, 4, 14); });
   }
 
   function drawRoundButton(b, icon, active) {
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU);
-    ctx.fillStyle = active ? 'rgba(255,220,150,0.45)' : 'rgba(36,20,11,0.6)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,240,210,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = active ? 'rgba(234,213,171,0.45)' : 'rgba(31,21,16,0.6)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(246,237,219,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
     icon();
   }
 
   function drawMute() {
     drawRoundButton(MUTE, () => {
       const x = MUTE.x, y = MUTE.y;
-      ctx.fillStyle = '#fff3d6';
+      ctx.fillStyle = '#f7f0de';
       ctx.beginPath(); ctx.moveTo(x - 9, y - 4); ctx.lineTo(x - 4, y - 4); ctx.lineTo(x + 2, y - 9); ctx.lineTo(x + 2, y + 9); ctx.lineTo(x - 4, y + 4); ctx.lineTo(x - 9, y + 4); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#f7f0de'; ctx.lineWidth = 2;
       if (A.muted) { ctx.beginPath(); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 11, y + 5); ctx.moveTo(x + 11, y - 5); ctx.lineTo(x + 5, y + 5); ctx.stroke(); }
       else { ctx.beginPath(); ctx.arc(x + 3, y, 7, -0.8, 0.8); ctx.stroke(); }
     });
@@ -828,36 +828,44 @@
 
   function drawTouch() {
     const arrow = (b, d) => () => {
-      ctx.fillStyle = '#fff3d6'; ctx.beginPath();
+      ctx.fillStyle = '#f7f0de'; ctx.beginPath();
       ctx.moveTo(b.x + d * 14, b.y); ctx.lineTo(b.x - d * 10, b.y - 16); ctx.lineTo(b.x - d * 10, b.y + 16); ctx.closePath(); ctx.fill();
     };
     drawRoundButton(BUTTONS.left, arrow(BUTTONS.left, -1), touchHeld.left);
     drawRoundButton(BUTTONS.right, arrow(BUTTONS.right, 1), touchHeld.right);
     drawRoundButton(BUTTONS.roll, () => {
       HL.drawWoodlouse(ctx, { x: BUTTONS.roll.x, y: BUTTONS.roll.y - 6, mode: 'ball', roll: T * 0.05, scale: 0.9 });
-      HL.text(ctx, 'ROLL', BUTTONS.roll.x, BUTTONS.roll.y + 20, 12, '#fff3d6', 'center', null);
+      HL.text(ctx, 'ROLL', BUTTONS.roll.x, BUTTONS.roll.y + 20, 12, '#f7f0de', 'center', null);
     }, touchHeld.roll);
     drawRoundButton(BUTTONS.jump, () => {
       const b = BUTTONS.jump;
-      ctx.fillStyle = '#fff3d6'; ctx.beginPath(); ctx.moveTo(b.x, b.y - 22); ctx.lineTo(b.x - 16, b.y - 2); ctx.lineTo(b.x + 16, b.y - 2); ctx.closePath(); ctx.fill();
-      HL.text(ctx, 'JUMP', b.x, b.y + 18, 13, '#fff3d6', 'center', null);
+      ctx.fillStyle = '#f7f0de'; ctx.beginPath(); ctx.moveTo(b.x, b.y - 22); ctx.lineTo(b.x - 16, b.y - 2); ctx.lineTo(b.x + 16, b.y - 2); ctx.closePath(); ctx.fill();
+      HL.text(ctx, 'JUMP', b.x, b.y + 18, 13, '#f7f0de', 'center', null);
     }, touchHeld.jump);
   }
 
   function panel(lines, sub) {
-    ctx.fillStyle = 'rgba(18,9,3,0.72)'; ctx.fillRect(0, 0, VW, VH);
-    lines.forEach((l, i) => HL.text(ctx, l, VW / 2, VH / 2 - 60 + i * 44, i === 0 ? 40 : 22, i === 0 ? '#ffe7b5' : '#f3dfb8'));
-    if (sub) HL.text(ctx, sub, VW / 2, VH - 60, 18, '#c9f29a', 'center', null, 'normal');
+    ctx.fillStyle = 'rgba(15,10,6,0.72)'; ctx.fillRect(0, 0, VW, VH);
+    lines.forEach((l, i) => HL.text(ctx, l, VW / 2, VH / 2 - 60 + i * 44, i === 0 ? 40 : 22, i === 0 ? '#f0e2c4' : '#e7dbc4'));
+    if (sub) HL.text(ctx, sub, VW / 2, VH - 60, 18, '#c8e0ac', 'center', null, 'normal');
   }
 
   function uiButton(r, label, hot) {
     HL.roundRect(ctx, r.x, r.y, r.w, r.h, 12);
-    ctx.fillStyle = hot ? '#5d9a36' : '#7a4a24'; ctx.fill();
+    ctx.fillStyle = hot ? '#61864a' : '#694c35'; ctx.fill();
     ctx.strokeStyle = HL.OUT; ctx.lineWidth = 3; ctx.stroke();
-    HL.text(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1, 20, '#fff3d6', 'center', null);
+    HL.text(ctx, label, r.x + r.w / 2, r.y + r.h / 2 + 1, 20, '#f7f0de', 'center', null);
   }
 
-  function wrapText(str, x, y, maxW, size, color = '#fff3d6', align = 'center') {
+  // a small, quiet "Skip" button for conversations and story cards
+  function skipButton(r) {
+    HL.roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
+    ctx.fillStyle = 'rgba(31,21,16,0.7)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(246,237,219,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    HL.text(ctx, 'Skip  ▸▸', r.x + r.w / 2, r.y + r.h / 2 + 1, 15, '#f7f0de', 'center', null);
+  }
+
+  function wrapText(str, x, y, maxW, size, color = '#f7f0de', align = 'center') {
     ctx.font = `bold ${size}px "Trebuchet MS", "Segoe UI", sans-serif`;
     const words = str.split(' '); const lines = []; let line = '';
     for (const w of words) {
@@ -934,27 +942,27 @@
     draw() {
       HL.drawLogBackground(ctx, this.t * 0.6, 0, T);
       const g = ctx.createLinearGradient(0, VH - 110, 0, VH);
-      g.addColorStop(0, '#6f4224'); g.addColorStop(1, '#4a2a16');
+      g.addColorStop(0, '#604533'); g.addColorStop(1, '#402c20');
       ctx.fillStyle = g; ctx.fillRect(0, VH - 100, VW, 100);
       ctx.fillStyle = HL.OUT; ctx.fillRect(0, VH - 100, VW, 5);
       for (let i = 0; i < 12; i++) {
-        ctx.fillStyle = i % 2 ? '#5d9a36' : '#4a8530';
+        ctx.fillStyle = i % 2 ? '#61864a' : '#517441';
         ctx.beginPath(); ctx.arc((i * 97 + 30) % VW, VH - 98, 9 + (i % 3) * 3, Math.PI, 0); ctx.fill();
       }
       const wx = ((this.t * 1.4) % (VW + 200)) - 100;
       HL.drawWoodlouse(ctx, { x: wx, y: VH - 111, facing: 1, mode: 'walk', t: this.t * 1.4, walking: true, scale: 1.8, expr: 'happy' });
       HL.drawBerry(ctx, 260, VH - 120, T, false); HL.drawBerry(ctx, 700, VH - 124, T, false);
       HL.drawMushroom(ctx, 840, VH - 100, true, T);
-      HL.text(ctx, 'Journey Through', VW / 2, 110, 40, '#f3dfb8');
-      HL.text(ctx, 'Hollow Log', VW / 2, 175, 84, '#ffcf6a');
+      HL.text(ctx, 'Journey Through', VW / 2, 110, 40, '#e7dbc4');
+      HL.text(ctx, 'Hollow Log', VW / 2, 175, 84, '#e1c488');
       if (save) {
         uiButton(TITLE_BTNS.cont, 'Continue', true);
         uiButton(TITLE_BTNS.fresh, this.confirmNew ? 'Erase save?' : 'New game', false);
-        HL.text(ctx, this.confirmNew ? 'Tap "Erase save?" again to start over' : `Welcome back, ${save.name}`, VW / 2, 334, 16, '#e8cfa0', 'center', null, 'normal');
+        HL.text(ctx, this.confirmNew ? 'Tap "Erase save?" again to start over' : `Welcome back, ${save.name}`, VW / 2, 334, 16, '#dacbae', 'center', null, 'normal');
       } else if (Math.sin(this.t * 0.08) > -0.3) {
-        HL.text(ctx, 'Tap or press Enter to begin', VW / 2, 290, 24, '#fff3d6');
+        HL.text(ctx, 'Tap or press Enter to begin', VW / 2, 290, 24, '#f7f0de');
       }
-      HL.text(ctx, 'Keys: ← → move  ·  Space jump  ·  Shift roll  ·  P pause  ·  M mute', VW / 2, 366, 15, '#e8cfa0', 'center', null, 'normal');
+      HL.text(ctx, 'Keys: ← → move  ·  Space jump  ·  Shift roll  ·  P pause  ·  M mute', VW / 2, 366, 15, '#dacbae', 'center', null, 'normal');
       HL.drawVignette(ctx);
     },
     newGame() {
@@ -1007,43 +1015,46 @@
     ];
   }
 
+  const STORY_SKIP = { x: VW - 150, y: VH - 62, w: 110, h: 38 };
   S.story = {
     play(cards, done) { this.cards = cards; this.done = done; this.i = 0; this.c = 0; setState(this); },
     update() { this.c += 1.1; },
     draw() {
       HL.drawLogBackground(ctx, 0, 0, T);
-      ctx.fillStyle = 'rgba(18,9,3,0.55)'; ctx.fillRect(0, 0, VW, VH);
+      ctx.fillStyle = 'rgba(15,10,6,0.55)'; ctx.fillRect(0, 0, VW, VH);
       const card = this.cards[this.i];
       if (card.pic === 'log') {
         for (let k = 0; k < 6; k++) HL.drawWoodlouse(ctx, { x: 330 + k * 60, y: 200 + (k % 2) * 14, facing: k % 2 ? -1 : 1, mode: 'walk', t: T + k * 10, walking: true, scale: 1.4 - (k % 3) * 0.15, expr: 'happy' });
       } else if (card.pic === 'spider') {
         ctx.save(); ctx.translate(VW / 2, 190); ctx.scale(3, 3); HL.drawSpider(ctx, 0, 0, T, -60, false); ctx.restore();
       } else if (card.pic === 'boss') {
-        ctx.strokeStyle = 'rgba(230,230,245,0.9)'; ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(233,233,242,0.9)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(VW / 2 + 40, 230); ctx.quadraticCurveTo(VW / 2 + 140, 160, VW / 2 + 260, 60); ctx.stroke();
         HL.drawCentipedeFace(ctx, VW / 2, 190, 1.3);
       } else if (card.pic === 'trees') {
         for (let k = 0; k < 3; k++) {
           const tx = 330 + k * 150;
-          ctx.fillStyle = '#5a3418'; ctx.fillRect(tx - 14, 120, 28, 150);
-          ctx.fillStyle = k % 2 ? '#4a8530' : '#5d9a36';
+          ctx.fillStyle = '#4d3625'; ctx.fillRect(tx - 14, 120, 28, 150);
+          ctx.fillStyle = k % 2 ? '#517441' : '#61864a';
           ctx.beginPath(); ctx.arc(tx, 110, 70, 0, TAU); ctx.fill();
           ctx.strokeStyle = HL.OUT; ctx.lineWidth = 3; ctx.stroke();
         }
         HL.drawWoodlouse(ctx, { x: VW / 2, y: 255, facing: 1, mode: 'walk', t: T, walking: true, scale: 1.6, expr: 'determined' });
       } else HL.drawFace(ctx, VW / 2, 190, 1.4, 'determined');
       wrapText(card.text.slice(0, Math.floor(this.c)), VW / 2, 340, 700, 26);
-      if (this.c > card.text.length) HL.text(ctx, 'Tap to continue', VW / 2, VH - 50, 16, '#c9f29a', 'center', null, 'normal');
+      if (this.c > card.text.length) HL.text(ctx, 'Tap to continue', VW / 2, VH - 50, 16, '#c8e0ac', 'center', null, 'normal');
       HL.drawVignette(ctx);
+      skipButton(STORY_SKIP);
     },
+    skip() { this.i = this.cards.length; this.done(); },
     advance() {
       const card = this.cards[this.i];
       if (this.c < card.text.length) { this.c = card.text.length; return; }
       this.i++; this.c = 0;
       if (this.i >= this.cards.length) this.done();
     },
-    onKey(code) { if (confirmKey(code)) this.advance(); },
-    onPointerDown() { this.advance(); },
+    onKey(code) { if (code === 'Escape') this.skip(); else if (confirmKey(code)) this.advance(); },
+    onPointerDown(p) { if (inRect(p, STORY_SKIP)) this.skip(); else this.advance(); },
   };
 
   // ------------------------------------------------------------ world map
@@ -1070,24 +1081,24 @@
       HL.drawLogBackground(ctx, 200, 0, T);
       // the log seen from outside, cut open
       HL.roundRect(ctx, 40, 110, VW - 80, 370, 60);
-      ctx.fillStyle = 'rgba(70,40,20,0.55)'; ctx.fill();
+      ctx.fillStyle = 'rgba(60,42,30,0.55)'; ctx.fill();
       ctx.strokeStyle = HL.OUT; ctx.lineWidth = 4; ctx.stroke();
       for (let i = 0; i < 9; i++) {
-        ctx.strokeStyle = 'rgba(150,95,50,0.25)'; ctx.lineWidth = 3; ctx.beginPath();
+        ctx.strokeStyle = 'rgba(130,97,70,0.25)'; ctx.lineWidth = 3; ctx.beginPath();
         for (let x = 60; x <= VW - 60; x += 20) { const y = 140 + i * 38 + Math.sin(x / 60 + i) * 6; x === 60 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
         ctx.stroke();
       }
       for (let k = 0; k < 14; k++) {
-        ctx.fillStyle = k % 2 ? '#5d9a36' : '#4a8530';
+        ctx.fillStyle = k % 2 ? '#61864a' : '#517441';
         ctx.beginPath(); ctx.arc(60 + k * 64, 112, 14 + (k % 3) * 4, Math.PI, 0); ctx.fill();
       }
-      HL.text(ctx, 'World 1  ·  The Hollow Log', VW / 2, 62, 30, '#ffcf6a');
+      HL.text(ctx, 'World 1  ·  The Hollow Log', VW / 2, 62, 30, '#e1c488');
       // path
       for (let i = 0; i < NODES.length - 1; i++) {
         const open = i + 1 <= save.unlocked;
         for (let k = 1; k < 8; k++) {
           const q = this.nodePos(i + k / 8);
-          ctx.fillStyle = open ? '#f3dfb8' : 'rgba(120,90,60,0.6)';
+          ctx.fillStyle = open ? '#e7dbc4' : 'rgba(108,90,72,0.6)';
           ctx.beginPath(); ctx.arc(q.x, q.y, 3.5, 0, TAU); ctx.fill();
         }
       }
@@ -1097,17 +1108,17 @@
         const open = i <= save.unlocked, done = !!save.done[i], selected = i === this.sel;
         if (selected) {
           const g = ctx.createRadialGradient(x, y, 10, x, y, 46);
-          g.addColorStop(0, 'rgba(255,220,140,0.6)'); g.addColorStop(1, 'rgba(255,220,140,0)');
+          g.addColorStop(0, 'rgba(232,211,163,0.6)'); g.addColorStop(1, 'rgba(232,211,163,0)');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 46, 0, TAU); ctx.fill();
         }
         ctx.beginPath(); ctx.arc(x, y, lv.boss ? 28 : 22, 0, TAU);
-        ctx.fillStyle = !open ? '#4a3a30' : done ? '#5d9a36' : '#e0a53a'; ctx.fill();
+        ctx.fillStyle = !open ? '#453b35' : done ? '#61864a' : '#bf9b5b'; ctx.fill();
         ctx.strokeStyle = HL.OUT; ctx.lineWidth = 3.5; ctx.stroke();
         if (lv.boss) {
           ctx.save(); ctx.translate(x, y); ctx.scale(0.42, 0.42); HL.drawCentipedeFace(ctx, 0, 4, 1); ctx.restore();
-          if (!open) { ctx.fillStyle = 'rgba(40,30,25,0.6)'; ctx.beginPath(); ctx.arc(x, y, 28, 0, TAU); ctx.fill(); }
-        } else HL.text(ctx, String(i + 1), x, y + 1, 20, open ? '#fff3d6' : '#8a7a6a', 'center', HL.OUT);
-        if (done && save.best[i] !== undefined) HL.text(ctx, `${save.best[i]}`, x + 22, y + 20, 12, '#f3c9ec', 'center', HL.OUT);
+          if (!open) { ctx.fillStyle = 'rgba(37,31,28,0.6)'; ctx.beginPath(); ctx.arc(x, y, 28, 0, TAU); ctx.fill(); }
+        } else HL.text(ctx, String(i + 1), x, y + 1, 20, open ? '#f7f0de' : '#847a70', 'center', HL.OUT);
+        if (done && save.best[i] !== undefined) HL.text(ctx, `${save.best[i]}`, x + 22, y + 20, 12, '#ebd1e6', 'center', HL.OUT);
       });
       if (save.worldDone) HL.drawSign(ctx, 762, 205, 'World 2:\nTrees\n(coming soon)');
       // the woodlouse on the map
@@ -1117,11 +1128,11 @@
       // info panel
       const lv = HL.levels[this.sel];
       HL.roundRect(ctx, VW / 2 - 290, VH - 92, 580, 70, 14);
-      ctx.fillStyle = 'rgba(36,20,11,0.85)'; ctx.fill(); ctx.strokeStyle = HL.OUT; ctx.lineWidth = 3; ctx.stroke();
-      HL.text(ctx, `${lv.id}  ${lv.name}`, VW / 2 - 270, VH - 68, 22, '#ffe7b5', 'left');
+      ctx.fillStyle = 'rgba(31,21,16,0.85)'; ctx.fill(); ctx.strokeStyle = HL.OUT; ctx.lineWidth = 3; ctx.stroke();
+      HL.text(ctx, `${lv.id}  ${lv.name}`, VW / 2 - 270, VH - 68, 22, '#f0e2c4', 'left');
       const tag = lv.boss ? 'Boss!' : lv.vertical ? 'A long climb' : lv.dark ? 'Very dark' : '';
       const best = save.done[this.sel] ? `Best: ${save.best[this.sel]} berries` : 'Not finished yet';
-      HL.text(ctx, `${best}${tag ? '  ·  ' + tag : ''}  ·  Lives: ${save.lives}`, VW / 2 - 270, VH - 40, 15, '#e8cfa0', 'left', null, 'normal');
+      HL.text(ctx, `${best}${tag ? '  ·  ' + tag : ''}  ·  Lives: ${save.lives}`, VW / 2 - 270, VH - 40, 15, '#dacbae', 'left', null, 'normal');
       uiButton(PLAY_BTN, 'Play ▶', true);
     },
     go() { if (this.pos === this.sel) startLevel(this.sel); },
@@ -1166,11 +1177,11 @@
     update() {},
     draw() {
       drawWorld(); drawHUD();
-      ctx.fillStyle = 'rgba(18,9,3,0.72)'; ctx.fillRect(0, 0, VW, VH);
-      HL.text(ctx, 'Paused', VW / 2, 220, 44, '#ffe7b5');
+      ctx.fillStyle = 'rgba(15,10,6,0.72)'; ctx.fillRect(0, 0, VW, VH);
+      HL.text(ctx, 'Paused', VW / 2, 220, 44, '#f0e2c4');
       uiButton(PAUSE_BTNS.resume, 'Carry on', true);
       uiButton(PAUSE_BTNS.map, 'World map', false);
-      HL.text(ctx, 'P to carry on  ·  Q for the map', VW / 2, 380, 15, '#e8cfa0', 'center', null, 'normal');
+      HL.text(ctx, 'P to carry on  ·  Q for the map', VW / 2, 380, 15, '#dacbae', 'center', null, 'normal');
     },
     onKey(code) {
       if (code === 'Escape' || code === 'KeyP' || code === 'Enter') setState(S.play);
@@ -1182,6 +1193,7 @@
     },
   };
 
+  const DIALOG_SKIP = { x: VW - 40 - 124, y: VH - 170 + 12, w: 110, h: 34 };
   S.dialog = {
     start(lines) { this.lines = lines; this.i = 0; this.c = 0; setState(this); },
     update() {
@@ -1196,23 +1208,24 @@
       const ln = this.lines[this.i];
       const bx = 40, by = VH - 170, bw = VW - 80, bh = 150;
       HL.roundRect(ctx, bx, by, bw, bh, 16);
-      ctx.fillStyle = 'rgba(48,27,13,0.94)'; ctx.fill(); ctx.strokeStyle = HL.OUT; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = 'rgba(41,28,20,0.94)'; ctx.fill(); ctx.strokeStyle = HL.OUT; ctx.lineWidth = 4; ctx.stroke();
       HL.roundRect(ctx, bx + 14, by + 14, 122, 122, 12);
-      ctx.fillStyle = ln.who === 'hero' ? '#3d5560' : ln.who === 'boss' ? '#5a2a1a' : '#5e6b3a'; ctx.fill();
+      ctx.fillStyle = ln.who === 'hero' ? '#445259' : ln.who === 'boss' ? '#4d3027' : '#596144'; ctx.fill();
       ctx.save(); HL.roundRect(ctx, bx + 14, by + 14, 122, 122, 12); ctx.clip();
       if (ln.who === 'hero') HL.drawFace(ctx, bx + 75, by + 86, 1.15, ln.expr);
       else if (ln.who === 'boss') HL.drawCentipedeFace(ctx, bx + 75, by + 80, 1.05);
       else HL.drawSnailFace(ctx, bx + 80, by + 80, 1.05);
       ctx.restore();
       const who = ln.who === 'hero' ? heroName : ln.who === 'boss' ? 'Gnasher the centipede' : 'Old Shellby';
-      HL.text(ctx, who, bx + 156, by + 30, 20, ln.who === 'boss' ? '#ffb08a' : '#ffcf6a', 'left');
+      HL.text(ctx, who, bx + 156, by + 30, 20, ln.who === 'boss' ? '#e8b8a1' : '#e1c488', 'left');
       const words = ln.text.slice(0, Math.floor(this.c));
       ctx.font = 'bold 19px "Trebuchet MS", "Segoe UI", sans-serif';
       const maxW = bw - 180; const lines = []; let line = '';
       for (const w of words.split(' ')) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
       if (line) lines.push(line);
-      lines.forEach((l, i) => HL.text(ctx, l, bx + 156, by + 64 + i * 26, 19, '#fff3d6', 'left', null));
-      if (this.c >= ln.text.length && Math.sin(T * 0.15) > 0) HL.text(ctx, '▶', bx + bw - 26, by + bh - 22, 18, '#c9f29a', 'center', null);
+      lines.forEach((l, i) => HL.text(ctx, l, bx + 156, by + 64 + i * 26, 19, '#f7f0de', 'left', null));
+      skipButton(DIALOG_SKIP);
+      if (this.c >= ln.text.length && Math.sin(T * 0.15) > 0) HL.text(ctx, '▶', bx + bw - 26, by + bh - 22, 18, '#c8e0ac', 'center', null);
     },
     advance() {
       const ln = this.lines[this.i];
@@ -1220,8 +1233,9 @@
       this.i++; this.c = 0;
       if (this.i >= this.lines.length) setState(S.play);
     },
-    onKey(code) { if (confirmKey(code)) this.advance(); },
-    onPointerDown() { this.advance(); },
+    skip() { this.i = this.lines.length; setState(S.play); },
+    onKey(code) { if (code === 'Escape') this.skip(); else if (confirmKey(code)) this.advance(); },
+    onPointerDown(p) { if (inRect(p, DIALOG_SKIP)) this.skip(); else this.advance(); },
   };
 
   S.puzzle = {
@@ -1277,7 +1291,7 @@
     acc += Math.min(100, now - last); last = now;
     while (acc >= STEP) { if (!window.HLDebug.frozen) { T++; state.update(); } acc -= STEP; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#120904'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0f0a07'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, dpr * offY);
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.clip();

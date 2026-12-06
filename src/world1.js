@@ -188,7 +188,7 @@ window.HL = window.HL || {};
     .flat(3, 2).mossWall(4).pit(3).flat(2)
     .step(-2).flat(5, 3).mossWall(6).spiders(1).checkpoint()
     .ceiling(12).step(2).flat(3, 2)
-    .door('maze', { seed: 2213, size: 13 })
+    .door('maze', { seed: 2213, size: 15 })
     .mossWall(7).arc(6).ceiling(16).checkpoint()
     .pit(3).flat(2).pit(3).flat(2, 1).spiders(2).mossWall(5).flat(4, 3)
     .finish();
@@ -285,7 +285,7 @@ window.HL = window.HL || {};
     '####################',
     '####################',
   ], {
-    doors: [{ seed: 4401, size: 13 }, { seed: 4402, shape: 'mushroom', count: 26, decoys: 14 }].reverse(),
+    doors: [{ seed: 4401, size: 16 }, { seed: 4402, shape: 'mushroom', count: 26, decoys: 14 }].reverse(),
     signs: [{ x: 9, y: 76, text: 'Daylight is at the top.\nClimb!' }],
   });
 
@@ -304,7 +304,7 @@ window.HL = window.HL || {};
     .begin("It's dark in the\nheartwood...")
     .item('firefly').sign('A firefly! It will\nlight your way').flat(2)
     .pit(3).flat(2, 2).spiders(1).mossWall(5).ceiling(10).checkpoint()
-    .door('maze', { seed: 6601, size: 14 })
+    .door('maze', { seed: 6601, size: 17 })
     .arc(6).pit(5, true).flat(2).pool(6, 3).spiders(2).crumble().checkpoint()
     .mossWall(6).twigPit(9).flat(4, 3)
     .finish();
@@ -323,7 +323,7 @@ window.HL = window.HL || {};
     .begin("The spinners' watch.\nThey know you're coming")
     .flat(2).spiders(3).crumble().checkpoint()
     .pool(10, 4, true).mossWall(6).ceiling(12)
-    .door('maze', { seed: 8801, size: 15 })
+    .door('maze', { seed: 8801, size: 18 })
     .checkpoint().flat(3).bonus().item('dandelion').glide(13).spiders(2).twigPit(10).checkpoint()
     .rollGap(6)
     .door('dots', { seed: 8802, shape: 'woodlouse', count: 34, decoys: 18 })

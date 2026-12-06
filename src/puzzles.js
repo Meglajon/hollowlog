@@ -6,43 +6,72 @@ window.HL = window.HL || {};
   const TAU = Math.PI * 2;
 
   function frame(c, x, y, w, h, flash) {
-    c.fillStyle = 'rgba(18,9,3,0.78)'; c.fillRect(0, 0, VW, VH);
+    c.fillStyle = 'rgba(15,10,6,0.78)'; c.fillRect(0, 0, VW, VH);
     HL.roundRect(c, x - 16, y - 16, w + 32, h + 32, 18);
-    c.fillStyle = '#5a3418'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke();
+    c.fillStyle = '#4d3625'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke();
     HL.roundRect(c, x, y, w, h, 8);
-    c.fillStyle = flash ? '#f1c6b4' : '#efe2bf'; c.fill();
-    c.strokeStyle = '#b99a64'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = flash ? '#e5cbc0' : '#e5dec9'; c.fill();
+    c.strokeStyle = '#a89575'; c.lineWidth = 2; c.stroke();
   }
 
   function leaveButton(c) {
     HL.roundRect(c, 18, 18, 112, 40, 10);
-    c.fillStyle = '#7a4a24'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 3; c.stroke();
-    HL.text(c, '← Leave', 74, 38, 18, '#fff3d6', 'center', null);
+    c.fillStyle = '#694c35'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 3; c.stroke();
+    HL.text(c, '← Leave', 74, 38, 18, '#f7f0de', 'center', null);
   }
   HL.hitLeave = p => p.x >= 18 && p.x <= 130 && p.y >= 18 && p.y <= 58;
 
   // ------------------------------------------------------------ maze
+  function makeMaze(seed, n) {
+    const rnd = HL.rng(seed);
+    const open = new Uint8Array(n * n); // bits: 1 up, 2 right, 4 down, 8 left
+    const seen = new Uint8Array(n * n);
+    const D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
+    // "growing tree": mostly carry on from the newest cell (long winding corridors),
+    // sometimes branch off from any open cell (side passages and dead ends)
+    const live = [0]; seen[0] = 1;
+    while (live.length) {
+      const k = rnd() < 0.75 ? live.length - 1 : Math.floor(rnd() * live.length);
+      const c = live[k], cx = c % n, cy = (c / n) | 0;
+      const opts = D.filter(d => { const x = cx + d[0], y = cy + d[1]; return x >= 0 && y >= 0 && x < n && y < n && !seen[y * n + x]; });
+      if (!opts.length) { live.splice(k, 1); continue; }
+      const d = opts[Math.floor(rnd() * opts.length)];
+      const ni = (cy + d[1]) * n + cx + d[0];
+      open[c] |= d[2]; open[ni] |= d[3]; seen[ni] = 1; live.push(ni);
+    }
+    // the goal is the edge cell furthest along the paths from the start, so the route is always long
+    const dist = new Int32Array(n * n).fill(-1); dist[0] = 0;
+    const q = [0];
+    for (let i = 0; i < q.length; i++) {
+      const c = q[i], cx = c % n, cy = (c / n) | 0;
+      for (const d of D) if (open[c] & d[2]) { const ni = (cy + d[1]) * n + cx + d[0]; if (dist[ni] < 0) { dist[ni] = dist[c] + 1; q.push(ni); } }
+    }
+    let best = n * n - 1;
+    for (let i = 0; i < n * n; i++) {
+      const x = i % n, y = (i / n) | 0;
+      if ((x === n - 1 || y === n - 1) && dist[i] > dist[best]) best = i;
+    }
+    let deadEnds = 0;
+    for (const o of open) if (o === 1 || o === 2 || o === 4 || o === 8) deadEnds++;
+    return { open, goal: { x: best % n, y: (best / n) | 0 }, pathLen: dist[best], deadEnds };
+  }
+
   HL.MazePuzzle = class {
     constructor(seed, n) {
       this.kind = 'maze';
       this.n = n;
-      const rnd = HL.rng(seed);
-      const open = this.open = new Uint8Array(n * n); // bits: 1 up, 2 right, 4 down, 8 left
-      const seen = new Uint8Array(n * n);
-      const D = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
-      const stack = [0]; seen[0] = 1;
-      while (stack.length) {
-        const c = stack[stack.length - 1], cx = c % n, cy = (c / n) | 0;
-        const opts = D.filter(d => { const x = cx + d[0], y = cy + d[1]; return x >= 0 && y >= 0 && x < n && y < n && !seen[y * n + x]; });
-        if (!opts.length) { stack.pop(); continue; }
-        const d = opts[Math.floor(rnd() * opts.length)];
-        const ni = (cy + d[1]) * n + cx + d[0];
-        open[c] |= d[2]; open[ni] |= d[3]; seen[ni] = 1; stack.push(ni);
+      // try a batch of mazes from this door's seed and keep the hardest: a long route AND lots of dead ends
+      let best = null;
+      for (let k = 0; k < 25; k++) {
+        const m = makeMaze(seed + k * 7919, n);
+        m.score = m.pathLen * m.deadEnds;
+        if (!best || m.score > best.score) best = m;
       }
+      this.open = best.open; this.goal = best.goal; this.pathLen = best.pathLen; this.deadEnds = best.deadEnds;
       this.cur = { x: 0, y: 0 };
       this.trail = [{ x: 0, y: 0 }];
       this.solved = false; this.doneT = 0;
-      this.size = 430; this.px = (VW - this.size) / 2; this.py = (VH - this.size) / 2 + 22;
+      this.size = 440; this.px = (VW - this.size) / 2; this.py = (VH - this.size) / 2 + 22;
       this.cs = this.size / n; this.drag = false;
     }
     step(dx, dy) {
@@ -55,7 +84,7 @@ window.HL = window.HL || {};
       if (prev && prev.x === nx && prev.y === ny) tr.pop(); else tr.push({ x: nx, y: ny });
       this.cur = { x: nx, y: ny };
       HL.audio.sfx('tick');
-      if (nx === n - 1 && ny === n - 1) { this.solved = true; HL.audio.sfx('solve'); }
+      if (nx === this.goal.x && ny === this.goal.y) { this.solved = true; HL.audio.sfx('solve'); }
       return true;
     }
     onKey(code) {
@@ -84,18 +113,18 @@ window.HL = window.HL || {};
     draw(c, t) {
       const { px, py, size, cs, n } = this;
       frame(c, px, py, size, size, false);
-      HL.text(c, 'Puzzle door: find the way through', VW / 2, 30, 24, '#ffe7b5');
-      HL.text(c, 'Drag through the maze, or use the arrow keys', VW / 2, 58, 15, '#e8cfa0', 'center', null, 'normal');
+      HL.text(c, 'Puzzle door: find the way through', VW / 2, 30, 24, '#f0e2c4');
+      HL.text(c, 'Drag through the maze, or use the arrow keys', VW / 2, 58, 15, '#dacbae', 'center', null, 'normal');
       // goal
-      const gx = px + (n - 0.5) * cs, gy = py + (n - 0.5) * cs;
+      const gx = px + (this.goal.x + 0.5) * cs, gy = py + (this.goal.y + 0.5) * cs;
       HL.drawBerry(c, gx, gy, t, true);
       // trail
-      c.strokeStyle = 'rgba(93,154,54,0.7)'; c.lineWidth = cs * 0.28; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(97,134,74,0.7)'; c.lineWidth = cs * 0.28; c.lineCap = 'round'; c.lineJoin = 'round';
       c.beginPath();
       this.trail.forEach((q, i) => { const x = px + (q.x + 0.5) * cs, y = py + (q.y + 0.5) * cs; i ? c.lineTo(x, y) : c.moveTo(x, y); });
       c.stroke();
       // walls
-      c.strokeStyle = '#4a2a12'; c.lineWidth = 3.5; c.lineCap = 'round';
+      c.strokeStyle = '#3f2c1d'; c.lineWidth = 3.5; c.lineCap = 'round';
       c.beginPath();
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const o = this.open[y * n + x], X = px + x * cs, Y = py + y * cs;
@@ -106,7 +135,7 @@ window.HL = window.HL || {};
       }
       c.stroke();
       HL.drawWoodlouse(c, { x: px + (this.cur.x + 0.5) * cs, y: py + (this.cur.y + 0.5) * cs, mode: 'ball', roll: t * 0.05, scale: cs / 28 });
-      if (this.solved) HL.text(c, 'The door creaks open!', VW / 2, VH - 22, 24, '#c9f29a');
+      if (this.solved) HL.text(c, 'The door creaks open!', VW / 2, VH - 22, 24, '#c8e0ac');
       leaveButton(c);
     }
   };
@@ -161,10 +190,10 @@ window.HL = window.HL || {};
   }
 
   const SHAPES = {
-    woodlouse: { outline: woodlouseOutline, fill: 'rgba(130,145,160,A)', label: 'A woodlouse!' },
-    leaf: { outline: leafOutline, fill: 'rgba(106,166,60,A)', label: 'A bramble leaf!' },
-    mushroom: { outline: mushroomOutline, fill: 'rgba(214,106,70,A)', label: 'A toadstool!' },
-    acorn: { outline: acornOutline, fill: 'rgba(181,118,58,A)', label: 'An acorn!' },
+    woodlouse: { outline: woodlouseOutline, fill: 'rgba(136,145,154,A)', label: 'A woodlouse!' },
+    leaf: { outline: leafOutline, fill: 'rgba(109,145,81,A)', label: 'A bramble leaf!' },
+    mushroom: { outline: mushroomOutline, fill: 'rgba(185,120,99,A)', label: 'A toadstool!' },
+    acorn: { outline: acornOutline, fill: 'rgba(156,119,83,A)', label: 'An acorn!' },
   };
 
   // spread n dots evenly around a closed outline
@@ -239,14 +268,14 @@ window.HL = window.HL || {};
     update() { if (this.flash > 0) this.flash--; if (this.solved) this.doneT++; }
     decorate(c) {
       const m = this.map, s = this.sc / 460;
-      c.strokeStyle = '#4a2a12'; c.lineWidth = 3; c.lineCap = 'round';
+      c.strokeStyle = '#3f2c1d'; c.lineWidth = 3; c.lineCap = 'round';
       if (this.shape === 'woodlouse') {
         const a0 = m(0.45, 0.01), a1 = m(0.62, -0.16), a2 = m(0.5, 0.04), a3 = m(0.66, -0.04);
         c.beginPath(); c.moveTo(a0.x, a0.y); c.quadraticCurveTo(a0.x + 30 * s, a1.y + 10 * s, a1.x, a1.y);
         c.moveTo(a2.x, a2.y); c.quadraticCurveTo(a2.x + 30 * s, a3.y, a3.x, a3.y); c.stroke();
         const e = m(0.46, 0.05);
-        c.fillStyle = '#fff'; c.beginPath(); c.arc(e.x, e.y, 6, 0, TAU); c.fill(); c.stroke();
-        c.fillStyle = '#16181b'; c.beginPath(); c.arc(e.x + 2, e.y, 3, 0, TAU); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, 6, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = '#17181a'; c.beginPath(); c.arc(e.x + 2, e.y, 3, 0, TAU); c.fill();
       } else if (this.shape === 'leaf') {
         const a = m(0.02, 0.48), b = m(0, -0.36);
         c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
@@ -256,7 +285,7 @@ window.HL = window.HL || {};
         }
         c.stroke();
       } else if (this.shape === 'mushroom') {
-        c.fillStyle = '#fff4d6';
+        c.fillStyle = '#f7f0de';
         for (const [x, y, r] of [[-0.22, -0.08, 0.05], [0.05, -0.18, 0.06], [0.25, -0.05, 0.04], [-0.05, -0.02, 0.035]]) {
           const q = m(x, y); c.beginPath(); c.arc(q.x, q.y, r * this.sc, 0, TAU); c.fill();
         }
@@ -265,14 +294,14 @@ window.HL = window.HL || {};
         for (let k = -3; k <= 3; k++) { const a = m(k * 0.09, -0.24), b = m(k * 0.09 + 0.05, -0.04); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
         // the little stalk on top
         const s0 = m(0, -0.27), s1 = m(0.04, -0.4);
-        c.lineWidth = 7; c.strokeStyle = '#4a2a12'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
-        c.lineWidth = 4; c.strokeStyle = '#8a5a2c'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
+        c.lineWidth = 7; c.strokeStyle = '#3f2c1d'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
+        c.lineWidth = 4; c.strokeStyle = '#775a3f'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
       }
     }
     draw(c, t) {
       frame(c, this.px, this.py, this.w, this.h, this.flash > 0);
-      HL.text(c, 'Puzzle door: join the dots in order', VW / 2, 30, 24, '#ffe7b5');
-      HL.text(c, `Tap the dots from 1 to ${this.pts.length}. A wrong dot snaps the thread.`, VW / 2, 58, 15, '#e8cfa0', 'center', null, 'normal');
+      HL.text(c, 'Puzzle door: join the dots in order', VW / 2, 30, 24, '#f0e2c4');
+      HL.text(c, `Tap the dots from 1 to ${this.pts.length}. A wrong dot snaps the thread.`, VW / 2, 58, 15, '#dacbae', 'center', null, 'normal');
       const P = this.pts;
       if (this.solved) {
         c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.closePath();
@@ -281,20 +310,20 @@ window.HL = window.HL || {};
         c.globalAlpha = a; this.decorate(c); c.globalAlpha = 1;
       }
       if (this.next > 1 || this.solved) {
-        c.strokeStyle = '#4a2a12'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
+        c.strokeStyle = '#3f2c1d'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
         const upto = this.solved ? P.length : this.next;
         for (let i = 0; i < upto; i++) i ? c.lineTo(P[i].x, P[i].y) : c.moveTo(P[i].x, P[i].y);
         if (this.solved) c.closePath();
         c.stroke();
       }
       c.font = 'bold 12px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      if (!this.solved) for (const q of this.decoys) { c.fillStyle = '#2d1a0c'; c.beginPath(); c.arc(q.x, q.y, 4.5, 0, TAU); c.fill(); }
+      if (!this.solved) for (const q of this.decoys) { c.fillStyle = '#261b13'; c.beginPath(); c.arc(q.x, q.y, 4.5, 0, TAU); c.fill(); }
       P.forEach((q, i) => {
-        c.fillStyle = i < this.next ? '#5d9a36' : '#2d1a0c';
+        c.fillStyle = i < this.next ? '#61864a' : '#261b13';
         c.beginPath(); c.arc(q.x, q.y, i < this.next ? 5.5 : 4.5, 0, TAU); c.fill();
-        c.fillStyle = '#6b3f1c'; c.fillText(String(i + 1), q.lx, q.ly);
+        c.fillStyle = '#5b412c'; c.fillText(String(i + 1), q.lx, q.ly);
       });
-      if (this.solved) HL.text(c, SHAPES[this.shape].label + ' The door swings open.', VW / 2, VH - 22, 24, '#c9f29a');
+      if (this.solved) HL.text(c, SHAPES[this.shape].label + ' The door swings open.', VW / 2, VH - 22, 24, '#c8e0ac');
       leaveButton(c);
     }
   };
