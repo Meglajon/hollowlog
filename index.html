@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#120904">
+  <title>Journey Through Hollow Log</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #120904; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+    canvas { display: block; touch-action: none; }
+    .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(18, 9, 3, 0.6); }
+    .hidden { display: none; }
+    .card { background: #5a3418; border: 4px solid #24140b; border-radius: 18px; padding: 24px 28px; text-align: center; color: #fff3d6;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); width: min(380px, 86vw); }
+    .card h2 { margin: 0 0 6px; color: #ffcf6a; font-size: 26px; }
+    .card p { margin: 0 0 16px; color: #e8cfa0; font-size: 15px; }
+    .card input { width: 100%; box-sizing: border-box; font: bold 22px "Trebuchet MS", sans-serif; padding: 10px 14px; border-radius: 10px;
+                  border: 3px solid #24140b; background: #efe2bf; color: #2d1a0c; text-align: center; outline: none; }
+    .card button { margin-top: 16px; font: bold 18px "Trebuchet MS", sans-serif; padding: 10px 22px; border-radius: 12px; border: 3px solid #24140b;
+                   background: #5d9a36; color: #fff; cursor: pointer; }
+    .card button:hover { background: #6aaa40; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="nameBox" class="overlay hidden">
+    <div class="card">
+      <h2>Name your woodlouse</h2>
+      <p>Who will bring the family home?</p>
+      <input id="nameInput" maxlength="12" placeholder="Pip" autocomplete="off" spellcheck="false">
+      <button id="nameGo">Begin the journey</button>
+    </div>
+  </div>
+  <script src="src/audio.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/level.js"></script>
+  <script src="src/puzzles.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
