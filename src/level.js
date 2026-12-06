@@ -102,6 +102,6 @@ window.HL = window.HL || {};
     E('spider', 149, 2);
     berries(149, 150, 14);
 
-    return { w, h, grid, ents, start, exitX: 152, name: '1-1  Hollow Log' };
+    return { w, h, grid, ents, start, exit: { x: 152, y: 12, w: 4, h: 3 } };
   };
 })();

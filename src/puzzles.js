@@ -125,26 +125,103 @@ window.HL = window.HL || {};
     return pts;
   }
 
+
+  // ------------------------------------------------------------ join-the-dots pictures (outlines in rough -0.5..0.5 space)
+  function leafOutline() {
+    const right = [], left = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const x = 0.3 * Math.pow(Math.sin(Math.PI * t), 0.9) * (1 + 0.1 * Math.sin(12 * Math.PI * t));
+      right.push([x, -0.42 + 0.78 * t]);
+      left.push([-x, -0.42 + 0.78 * t]);
+    }
+    // the stem is drawn afterwards, so the dot numbers never bunch up on it
+    return [...right, ...left.reverse().slice(1, -1)];
+  }
+  function mushroomOutline() {
+    const pts = [];
+    for (let i = 0; i <= 30; i++) { const a = Math.PI + Math.PI * i / 30; pts.push([0.45 * Math.cos(a), 0.05 + 0.33 * Math.sin(a)]); }
+    pts.push([0.3, 0.07], [0.13, 0.07], [0.14, 0.24], [0.15, 0.4], [0, 0.42], [-0.15, 0.4], [-0.14, 0.24], [-0.13, 0.07], [-0.3, 0.07]);
+    return pts;
+  }
+  function acornOutline() {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, x = -0.36 + 0.72 * t;
+      let y = -0.04 - 0.22 * Math.sqrt(Math.max(0, 1 - Math.pow(x / 0.36, 2)));
+      if (i % 2) y -= 0.025;
+      pts.push([x, y]);
+    }
+    for (let i = 0; i <= 20; i++) {
+      const b = Math.PI * i / 20;
+      const y = 0.0 + 0.38 * Math.sin(b);
+      pts.push([0.3 * Math.cos(b) * (1 - 0.35 * Math.pow(Math.sin(b), 6)), y + (i === 10 ? 0.06 : 0)]);
+    }
+    return pts;
+  }
+
+  const SHAPES = {
+    woodlouse: { outline: woodlouseOutline, fill: 'rgba(130,145,160,A)', label: 'A woodlouse!' },
+    leaf: { outline: leafOutline, fill: 'rgba(106,166,60,A)', label: 'A bramble leaf!' },
+    mushroom: { outline: mushroomOutline, fill: 'rgba(214,106,70,A)', label: 'A toadstool!' },
+    acorn: { outline: acornOutline, fill: 'rgba(181,118,58,A)', label: 'An acorn!' },
+  };
+
+  // spread n dots evenly around a closed outline
+  function resample(poly, n) {
+    if (poly.length === n) return poly.slice();
+    const seg = poly.map((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); });
+    const total = seg.reduce((a, b) => a + b, 0);
+    const out = [];
+    let i = 0, acc = 0;
+    for (let k = 0; k < n; k++) {
+      const d = k * total / n;
+      while (acc + seg[i] < d) { acc += seg[i]; i++; }
+      const t = seg[i] ? (d - acc) / seg[i] : 0, p = poly[i], q = poly[(i + 1) % poly.length];
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+    return out;
+  }
+
   HL.DotsPuzzle = class {
-    constructor(seed) {
+    constructor(seed, shape = 'woodlouse', count = 24, decoys = 12) {
       this.kind = 'dots';
-      this.w = 560; this.h = 380; this.px = (VW - this.w) / 2; this.py = (VH - this.h) / 2 + 22;
-      const cx = this.px + this.w / 2 - 20, cy = this.py + this.h / 2 + 30;
-      this.map = (x, y) => ({ x: cx + x * 460, y: cy + y * 460 });
-      this.pts = woodlouseOutline().map(([x, y]) => this.map(x, y));
+      this.shape = SHAPES[shape] ? shape : 'woodlouse';
+      const S = SHAPES[this.shape];
+      this.w = 600; this.h = 400; this.px = (VW - this.w) / 2; this.py = (VH - this.h) / 2 + 22;
+      const base = S.outline();
+      // fit the picture inside the panel, leaving room for the numbers
+      const xs = base.map(p => p[0]), ys = base.map(p => p[1]);
+      const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+      const sc = Math.min((this.w - 110) / bw, (this.h - 90) / bh);
+      const ox = this.px + this.w / 2 - (Math.min(...xs) + bw / 2) * sc, oy = this.py + this.h / 2 - (Math.min(...ys) + bh / 2) * sc;
+      this.map = (x, y) => ({ x: ox + x * sc, y: oy + y * sc });
+      this.sc = sc;
+      this.pts = resample(base, count).map(([x, y]) => this.map(x, y));
       const mx = this.pts.reduce((s, p) => s + p.x, 0) / this.pts.length, my = this.pts.reduce((s, p) => s + p.y, 0) / this.pts.length;
-      this.pts.forEach(p => { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; p.lx = p.x + dx / d * 15; p.ly = p.y + dy / d * 15; });
+      // put each number just outside the line, along the outline's own outward direction,
+      // so numbers on thin parts (brims, stems) sit side by side instead of piling up
+      const P = this.pts, N = P.length;
+      let area = 0;
+      P.forEach((p, i) => { const q = P[(i + 1) % N]; area += p.x * q.y - q.x * p.y; });
+      const side = area > 0 ? 1 : -1;
+      P.forEach((p, i) => {
+        const a = P[(i - 1 + N) % N], b = P[(i + 1) % N];
+        let nx = b.y - a.y, ny = -(b.x - a.x);
+        const d = Math.hypot(nx, ny) || 1; nx = nx / d * side; ny = ny / d * side;
+        p.lx = p.x + nx * 14; p.ly = p.y + ny * 14;
+      });
       const rnd = HL.rng(seed);
       this.decoys = [];
-      for (let tries = 0; this.decoys.length < 12 && tries < 2000; tries++) {
+      for (let tries = 0; this.decoys.length < decoys && tries < 4000; tries++) {
         const q = { x: this.px + 30 + rnd() * (this.w - 60), y: this.py + 30 + rnd() * (this.h - 60) };
-        if ([...this.pts, ...this.decoys].every(o => Math.hypot(o.x - q.x, o.y - q.y) > 38)) this.decoys.push(q);
+        if ([...this.pts, ...this.decoys].every(o => Math.hypot(o.x - q.x, o.y - q.y) > 34)) this.decoys.push(q);
       }
       this.next = 0; this.flash = 0; this.solved = false; this.doneT = 0;
     }
     pointerDown(p) {
       if (this.solved) return;
-      let best = null, bd = 24;
+      let best = null, bd = 22;
       this.pts.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = i; } });
       this.decoys.forEach(q => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = -1; } });
       if (best === null) return;
@@ -160,6 +237,38 @@ window.HL = window.HL || {};
     pointerUp() {}
     onKey() {}
     update() { if (this.flash > 0) this.flash--; if (this.solved) this.doneT++; }
+    decorate(c) {
+      const m = this.map, s = this.sc / 460;
+      c.strokeStyle = '#4a2a12'; c.lineWidth = 3; c.lineCap = 'round';
+      if (this.shape === 'woodlouse') {
+        const a0 = m(0.45, 0.01), a1 = m(0.62, -0.16), a2 = m(0.5, 0.04), a3 = m(0.66, -0.04);
+        c.beginPath(); c.moveTo(a0.x, a0.y); c.quadraticCurveTo(a0.x + 30 * s, a1.y + 10 * s, a1.x, a1.y);
+        c.moveTo(a2.x, a2.y); c.quadraticCurveTo(a2.x + 30 * s, a3.y, a3.x, a3.y); c.stroke();
+        const e = m(0.46, 0.05);
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(e.x, e.y, 6, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = '#16181b'; c.beginPath(); c.arc(e.x + 2, e.y, 3, 0, TAU); c.fill();
+      } else if (this.shape === 'leaf') {
+        const a = m(0.02, 0.48), b = m(0, -0.36);
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y);
+        for (let k = 0; k < 4; k++) {
+          const y = 0.22 - k * 0.15, o = m(0, y), l = m(-0.18, y - 0.1), r = m(0.18, y - 0.1);
+          c.moveTo(o.x, o.y); c.lineTo(l.x, l.y); c.moveTo(o.x, o.y); c.lineTo(r.x, r.y);
+        }
+        c.stroke();
+      } else if (this.shape === 'mushroom') {
+        c.fillStyle = '#fff4d6';
+        for (const [x, y, r] of [[-0.22, -0.08, 0.05], [0.05, -0.18, 0.06], [0.25, -0.05, 0.04], [-0.05, -0.02, 0.035]]) {
+          const q = m(x, y); c.beginPath(); c.arc(q.x, q.y, r * this.sc, 0, TAU); c.fill();
+        }
+      } else if (this.shape === 'acorn') {
+        c.lineWidth = 2;
+        for (let k = -3; k <= 3; k++) { const a = m(k * 0.09, -0.24), b = m(k * 0.09 + 0.05, -0.04); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+        // the little stalk on top
+        const s0 = m(0, -0.27), s1 = m(0.04, -0.4);
+        c.lineWidth = 7; c.strokeStyle = '#4a2a12'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
+        c.lineWidth = 4; c.strokeStyle = '#8a5a2c'; c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
+      }
+    }
     draw(c, t) {
       frame(c, this.px, this.py, this.w, this.h, this.flash > 0);
       HL.text(c, 'Puzzle door: join the dots in order', VW / 2, 30, 24, '#ffe7b5');
@@ -168,17 +277,8 @@ window.HL = window.HL || {};
       if (this.solved) {
         c.beginPath(); P.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.closePath();
         const a = Math.min(1, this.doneT / 30);
-        c.fillStyle = `rgba(130,145,160,${a})`; c.fill();
-        // antennae and an eye appear once the picture is complete
-        c.globalAlpha = a; c.strokeStyle = '#4a2a12'; c.lineWidth = 3; c.lineCap = 'round';
-        const m = this.map;
-        const a0 = m(0.45, 0.01), a1 = m(0.62, -0.16), a2 = m(0.5, 0.04), a3 = m(0.66, -0.04);
-        c.beginPath(); c.moveTo(a0.x, a0.y); c.quadraticCurveTo(a0.x + 30, a1.y + 10, a1.x, a1.y);
-        c.moveTo(a2.x, a2.y); c.quadraticCurveTo(a2.x + 30, a3.y, a3.x, a3.y); c.stroke();
-        const e = m(0.46, 0.05);
-        c.fillStyle = '#fff'; c.beginPath(); c.arc(e.x, e.y, 6, 0, TAU); c.fill(); c.stroke();
-        c.fillStyle = '#16181b'; c.beginPath(); c.arc(e.x + 2, e.y, 3, 0, TAU); c.fill();
-        c.globalAlpha = 1;
+        c.fillStyle = SHAPES[this.shape].fill.replace('A', a); c.fill();
+        c.globalAlpha = a; this.decorate(c); c.globalAlpha = 1;
       }
       if (this.next > 1 || this.solved) {
         c.strokeStyle = '#4a2a12'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
@@ -188,13 +288,13 @@ window.HL = window.HL || {};
         c.stroke();
       }
       c.font = 'bold 12px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      for (const q of this.decoys) { c.fillStyle = '#2d1a0c'; c.beginPath(); c.arc(q.x, q.y, 4.5, 0, TAU); c.fill(); }
+      if (!this.solved) for (const q of this.decoys) { c.fillStyle = '#2d1a0c'; c.beginPath(); c.arc(q.x, q.y, 4.5, 0, TAU); c.fill(); }
       P.forEach((q, i) => {
         c.fillStyle = i < this.next ? '#5d9a36' : '#2d1a0c';
         c.beginPath(); c.arc(q.x, q.y, i < this.next ? 5.5 : 4.5, 0, TAU); c.fill();
         c.fillStyle = '#6b3f1c'; c.fillText(String(i + 1), q.lx, q.ly);
       });
-      if (this.solved) HL.text(c, 'A woodlouse! The door swings open.', VW / 2, VH - 22, 24, '#c9f29a');
+      if (this.solved) HL.text(c, SHAPES[this.shape].label + ' The door swings open.', VW / 2, VH - 22, 24, '#c9f29a');
       leaveButton(c);
     }
   };
