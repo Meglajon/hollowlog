@@ -137,6 +137,16 @@ window.HL = window.HL || {};
         b.E('boss', A + 20, b.fy - 1, { x0: A, x1: A + 29, gateX: g, exitGateX: A + 30, fy: b.fy });
         b.x = A + 31; return b;
       },
+      // a little rainbow to climb, with a rainbow heart (invincibility) floating at the top,
+      // too high to reach with a jump. Berries along the arch show the way up.
+      rainbow() {
+        const rOut = 5, rIn = 3.6, w = 14, mid = b.x + w / 2, rm = (rIn + rOut) / 2;
+        b.floor(b.x, b.x + w - 1);
+        b.E('rainbow', mid, b.fy, { rIn, rOut });
+        for (const a of [0.8, 0.62, 0.38, 0.2]) b.E('berry', mid - 0.5 + Math.cos(a * Math.PI) * rm, b.fy - 0.5 - Math.sin(a * Math.PI) * rm);
+        b.E('rainbowheart', mid - 0.5, b.fy - 5.2);
+        b.x += w; return b;
+      },
       finish() {
         b.flat(3);
         b.R(b.x, 2, b.x + 3, H - 1, '#');
@@ -191,7 +201,7 @@ window.HL = window.HL || {};
     .door('link', { seed: 1201, size: 6 })
     .door('maze', { seed: 2213, size: 17, fog: true })
     .mossWall(7).arc(6).ceiling(16).checkpoint()
-    .pit(3).flat(2).pit(3).flat(2, 1).spiders(2).mossWall(5).flat(4, 3)
+    .pit(3).flat(2).pit(3).flat(2, 1).rainbow().spiders(2).mossWall(5).flat(4, 3)
     .finish();
 
   const L13 = () => builder()
@@ -295,7 +305,7 @@ window.HL = window.HL || {};
     .flat(2).crumble()
     .sign('Roll into a spider\nto knock it flying').flat(2).spiders(1).crumble()
     .sign('Roll and jump\nto leap further').rollGap(5).checkpoint()
-    .spiders(3, 4).flat(2, 2)
+    .rainbow().spiders(3, 4).flat(2, 2)
     .door('link', { seed: 1501, size: 7 })
     .door('dots', { seed: 5501, shape: 'mushroom', count: 34, decoys: 18, step: 3 })
     .checkpoint().crumble().rollGap(6).step(-2).crumble().spiders(2, 4).step(2).flat(2)
@@ -316,7 +326,7 @@ window.HL = window.HL || {};
     .begin('The thorn gauntlet.\nWatch your step')
     .flat(2).twigPit(10).flat(2, 1).checkpoint()
     .item('dandelion').sign('Hold JUMP while\nfalling to glide').glide(13)
-    .spiders(1).twigPit(12).checkpoint()
+    .rainbow().spiders(1).twigPit(12).checkpoint()
     .flat(3).glide(12)
     .door('link', { seed: 1701, size: 8 })
     .door('dots', { seed: 7701, shape: 'acorn', count: 32, decoys: 20, step: 2, down: true })
@@ -325,7 +335,7 @@ window.HL = window.HL || {};
 
   const L18 = () => builder()
     .begin("The spinners' watch.\nThey know you're coming")
-    .flat(2).spiders(3).crumble().checkpoint()
+    .flat(2).rainbow().spiders(3).crumble().checkpoint()
     .pool(10, 4, true).mossWall(6).ceiling(12)
     .door('maze', { seed: 8801, size: 22, fog: true })
     .checkpoint().flat(3).bonus().item('dandelion').glide(13).spiders(2).twigPit(10).checkpoint()

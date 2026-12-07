@@ -644,6 +644,66 @@ window.HL = window.HL || {};
   };
 
   // ---------------------------------------------------------------- firefly (power-up and companion)
+  // ---------------------------------------------------------------- rainbows
+  const RAINBOW = ['#c46a5c', '#d08a4f', '#d4b456', '#6d9a57', '#5f87b0', '#8f6fa8'];
+  HL.RAINBOW = RAINBOW;
+  function cloudPuff(c, x, y, s) {
+    c.fillStyle = '#eee8dc'; c.strokeStyle = OUT; c.lineWidth = 2.5;
+    c.beginPath();
+    c.arc(x - 12 * s, y, 9 * s, 0, TAU); c.arc(x, y - 6 * s, 12 * s, 0, TAU); c.arc(x + 12 * s, y, 9 * s, 0, TAU);
+    c.stroke(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(x - 3 * s, y - 10 * s, 4 * s, 0, TAU); c.fill();
+  }
+  // an arch of soft stripes from a cloud on each foot; bx, by is the middle of its base
+  HL.drawRainbow = function (c, bx, by, rIn, rOut, t) {
+    const band = (rOut - rIn) / RAINBOW.length;
+    c.save();
+    c.beginPath(); c.arc(bx, by, rOut + 2, Math.PI, 0); c.arc(bx, by, rIn - 2, 0, Math.PI, true); c.closePath();
+    c.fillStyle = OUT; c.fill();
+    RAINBOW.forEach((col, i) => {
+      const r1 = rOut - i * band, r0 = r1 - band;
+      c.beginPath(); c.arc(bx, by, r1, Math.PI, 0); c.arc(bx, by, r0, 0, Math.PI, true); c.closePath();
+      c.fillStyle = col; c.fill();
+    });
+    // a soft shine along the top band
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.arc(bx, by, rOut - band * 0.5, Math.PI * 1.15, Math.PI * 1.45); c.stroke();
+    // twinkles
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI + Math.PI * ((k * 0.27 + t * 0.002) % 1), r = rIn + (rOut - rIn) * ((k * 0.37) % 1);
+      const tw = 0.5 + 0.5 * Math.sin(t * 0.12 + k * 2);
+      c.globalAlpha = tw; c.fillStyle = '#fbf7e8'; drawSparkle(c, bx + Math.cos(a) * r, by + Math.sin(a) * r, 3 + tw * 2);
+    }
+    c.globalAlpha = 1;
+    const rm = (rIn + rOut) / 2;
+    cloudPuff(c, bx - rm, by - 4, 1.1); cloudPuff(c, bx + rm, by - 4, 1.1);
+    c.restore();
+  };
+  // the prize at the top of a rainbow: a striped heart that makes you invincible for a while
+  HL.drawRainbowHeart = function (c, x, y, t, sc = 1) {
+    y += Math.sin(t * 0.07) * 3;
+    const g = c.createRadialGradient(x, y, 2, x, y, 30 * sc);
+    g.addColorStop(0, 'rgba(250,240,210,0.7)'); g.addColorStop(1, 'rgba(250,240,210,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 30 * sc, 0, TAU); c.fill();
+    c.save(); c.translate(x, y); c.scale(sc * 1.25, sc * 1.25); c.rotate(Math.sin(t * 0.05) * 0.12);
+    const heart = () => {
+      c.beginPath(); c.moveTo(0, 9);
+      c.bezierCurveTo(-12, 1, -10, -9, -4.5, -8); c.bezierCurveTo(-2, -7.6, 0, -5, 0, -3.5);
+      c.bezierCurveTo(0, -5, 2, -7.6, 4.5, -8); c.bezierCurveTo(10, -9, 12, 1, 0, 9); c.closePath();
+    };
+    c.save(); heart(); c.clip();
+    RAINBOW.forEach((col, i) => { c.fillStyle = col; c.fillRect(-12, -9 + i * 3.2, 24, 3.4); });
+    c.restore();
+    heart(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.65)'; c.beginPath(); c.ellipse(-4.5, -4, 2, 1.4, -0.6, 0, TAU); c.fill();
+    c.restore();
+    for (let k = 0; k < 3; k++) {
+      const a = t * 0.04 + k * TAU / 3, tw = 0.5 + 0.5 * Math.sin(t * 0.2 + k);
+      c.globalAlpha = tw; c.fillStyle = '#fbf3cf'; drawSparkle(c, x + Math.cos(a) * 18 * sc, y + Math.sin(a) * 14 * sc, 2.5 + tw * 1.5);
+    }
+    c.globalAlpha = 1;
+  };
+
   HL.drawFirefly = function (c, x, y, t, sc = 1) {
     const glow = 0.6 + Math.sin(t * 0.15) * 0.25;
     const g = c.createRadialGradient(x, y, 1, x, y, 22 * sc);

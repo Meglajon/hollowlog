@@ -145,7 +145,7 @@
     G.checkpoint = L.start;
     G.particles = []; G.floaters = [];
     G.hasKey = false; G.hasGlide = false; G.hasFirefly = false; G.dangerT = 0; G.t = 0; G.shake = 0;
-    G.spiders = []; G.doors = []; G.items = []; G.npc = null; G.boss = null;
+    G.spiders = []; G.doors = []; G.items = []; G.npc = null; G.boss = null; G.rainbows = []; G.rainbowT = 0;
     for (const e of L.ents) {
       if (e.type === 'spider') {
         const s = { ...e, cx: e.x * TS + TS / 2, anchorY: e.y * TS, state: 'wait', timer: 0, vy: 0, dead: false, t: 0 };
@@ -159,6 +159,8 @@
         G.doors.push({ ...e, solved: false, armed: true, ty1: e.y + h - 1 });
       } else if (e.type === 'npc') {
         G.npc = { ...e, talked: !!(save && save.done[0]) };
+      } else if (e.type === 'rainbow') {
+        G.rainbows.push({ bx: e.x * TS, by: e.y * TS, rIn: e.rIn * TS, rOut: e.rOut * TS });
       } else if (e.type === 'boss') {
         G.boss = makeBoss(e);
       } else {
@@ -253,6 +255,11 @@
       return;
     }
     if (p.invuln > 0) p.invuln--;
+    if (G.rainbowT > 0) {
+      G.rainbowT--;
+      if (T % 5 === 0) cuteBurst(p.x + p.w / 2 + (Math.random() - 0.5) * 24, p.y + p.h / 2, 1, 'sparkle', HL.RAINBOW[(T / 5) % 6 | 0], 4);
+      if (G.rainbowT === 0) floater(p.x + p.w / 2, p.y - 20, 'The rainbow fades...');
+    }
     const dir = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
     const jumpHeld = held('jump'), rollHeld = held('roll');
     const jp = pressed.jump, rp = pressed.roll;
@@ -271,6 +278,7 @@
     } else p.idleT = 0;
     if (p.mode === 'wall') updateWall(p, dir, jp, rp);
     else if (p.mode === 'ceil') updateCeil(p, dir, jp, rp);
+    else if (p.mode === 'climb') updateClimb(p, dir, jumpHeld, rollHeld);
     else updateNormal(p, dir, jp, rp, jumpHeld, rollHeld);
     if (p.dead) return;
     interact(p);
@@ -316,6 +324,7 @@
       }
     }
 
+    if (jumpHeld && !p.onGround && !p.rolling && !p.inWater && grabRainbow(p)) return;
     const hx = moveX(p, p.vx);
     if (hx) {
       if (hx.c === 'M' && dir && dir === Math.sign(p.vx || dir) && !p.rolling && !p.inWater) {
@@ -377,9 +386,51 @@
     p.walkT += Math.abs(p.vx) * 0.6;
   }
 
+  // ------------------------------------------------------------ rainbows: jump into one holding JUMP to grab it,
+  // then JUMP climbs towards the top, ROLL climbs back down, left and right go along it
+  function rainbowAt(p) {
+    const x = p.x + p.w / 2, y = p.y + p.h / 2;
+    for (const rb of G.rainbows) {
+      if (y > rb.by) continue;
+      const d = Math.hypot(x - rb.bx, y - rb.by);
+      if (d >= rb.rIn - 6 && d <= rb.rOut + 6) return rb;
+    }
+    return null;
+  }
+  const climbLimit = (p, rb) => Math.asin(Math.min(1, (p.h / 2 + 1) / ((rb.rIn + rb.rOut) / 2)));
+  function grabRainbow(p) {
+    const rb = rainbowAt(p);
+    if (!rb) return false;
+    const lim = climbLimit(p, rb);
+    p.rb = rb; p.th = clamp(Math.atan2(rb.by - (p.y + p.h / 2), p.x + p.w / 2 - rb.bx), lim, Math.PI - lim);
+    p.mode = 'climb'; p.vx = p.vy = 0; p.gliding = false; p.rolling = false;
+    placeOnRainbow(p);
+    return true;
+  }
+  function placeOnRainbow(p) {
+    const rb = p.rb, r = (rb.rIn + rb.rOut) / 2;
+    p.x = rb.bx + Math.cos(p.th) * r - p.w / 2; p.y = rb.by - Math.sin(p.th) * r - p.h / 2;
+  }
+  function updateClimb(p, dir, jumpHeld, rollHeld) {
+    const rb = p.rb, r = (rb.rIn + rb.rOut) / 2, sp = 2.4 / r, top = Math.PI / 2;
+    const left = p.th > top; // angle runs from PI at the left foot to 0 at the right foot
+    let d = 0;
+    if (dir) d = -dir * sp;
+    else if (jumpHeld) d = left ? -sp : sp;
+    else if (rollHeld) d = left ? sp : -sp;
+    // climbing up stops at the very top; carry on with left or right
+    if (!dir && jumpHeld && (p.th - top) * (p.th + d - top) < 0) d = top - p.th;
+    p.th += d;
+    if (d) { p.facing = d < 0 ? 1 : -1; p.walkT += Math.abs(d) * r * 0.6; }
+    p.onGround = false; p.vx = p.vy = 0;
+    const lim = climbLimit(p, rb);
+    if (p.th < lim || p.th > Math.PI - lim) { p.th = clamp(p.th, lim, Math.PI - lim); placeOnRainbow(p); p.mode = 'normal'; return; }
+    placeOnRainbow(p);
+  }
+
   function hurt() {
     const p = G.player;
-    if (p.invuln > 0 || p.dead) return;
+    if (p.invuln > 0 || p.dead || G.rainbowT > 0) return;
     p.dead = 55; p.vy = -7; p.mode = 'normal'; p.rolling = false;
     A.sfx('hurt');
     burst(p.x + p.w / 2, p.y + p.h / 2, 14, '#cdd3d9', 4, 40, 0.15, 3);
@@ -389,7 +440,7 @@
   function afterDeath() {
     if (G.lives <= 0) { setState(S.gameover); return; }
     placePlayer(G.checkpoint);
-    G.player.invuln = 90;
+    G.player.invuln = 90; G.rainbowT = 0;
     for (const s of G.spiders) if (!s.dead) { s.state = 'wait'; s.y = s.restY; s.vy = 0; s.timer = 0; }
     if (G.boss && !G.boss.dead) resetBoss();
     updateCamera(true);
@@ -411,7 +462,7 @@
       const sb = { x: s.cx - 11, y: s.y - 14, w: 22, h: 26 };
       if (!overlap(box, sb)) continue;
       const stomp = p.vy > 1 && p.y + p.h - p.vy <= s.y - 6;
-      if ((p.rolling && Math.abs(p.vx) > 3.4) || stomp) {
+      if ((p.rolling && Math.abs(p.vx) > 3.4) || stomp || G.rainbowT > 0) {
         s.dead = true; s.vy = -6; s.vx = (p.vx >= 0 ? 1 : -1) * 3;
         A.sfx('stomp');
         burst(s.cx, s.y, 10, '#dad5e3', 3, 30, 0.1, 2); cuteBurst(s.cx, s.y - 10, 3, 'sparkle', '#eee6b9', 5);
@@ -446,6 +497,9 @@
         G.hasKey = true; A.sfx('key'); floater(ix, iy - 20, 'A key! It opens a locked door.');
       } else if (it.type === 'dandelion') {
         G.hasGlide = true; A.sfx('key'); floater(ix, iy - 30, 'Dandelion glide!');
+      } else if (it.type === 'rainbowheart') {
+        G.rainbowT = 600; A.sfx('life'); cuteBurst(ix, iy, 8, 'heart', '#e495ad', 5);
+        floater(ix, iy - 30, 'Rainbow power! Nothing can hurt you for a bit');
       } else if (it.type === 'firefly') {
         G.hasFirefly = true; A.sfx('key'); floater(ix, iy - 30, 'Firefly glow!');
       }
@@ -717,6 +771,7 @@
     ctx.drawImage(L.tileCanvas, cx, cy, VW, VH, cx, cy, VW, VH);
 
     const visible = (x, y) => x > cx - 120 && x < cx + VW + 120 && (y === undefined || (y > cy - 120 && y < cy + VH + 120));
+    for (const rb of G.rainbows) if (rb.bx + rb.rOut > cx - 40 && rb.bx - rb.rOut < cx + VW + 40) HL.drawRainbow(ctx, rb.bx, rb.by, rb.rIn, rb.rOut, t);
     for (const it of G.items) {
       const ix = it.x * TS + TS / 2, iy = it.y * TS + TS / 2;
       if (!visible(ix, iy)) continue;
@@ -728,6 +783,7 @@
       else if (it.type === 'key') HL.drawKey(ctx, ix, iy, t, 1.2);
       else if (it.type === 'dandelion') HL.drawDandelion(ctx, ix, iy, t, 1.2);
       else if (it.type === 'firefly') HL.drawFirefly(ctx, ix, iy + Math.sin(t * 0.05) * 4, t, 1.2);
+      else if (it.type === 'rainbowheart') HL.drawRainbowHeart(ctx, ix, iy, t, 1);
     }
     for (const d of G.doors) {
       if (d.solved || !visible(d.x * TS, d.y * TS)) continue;
@@ -748,6 +804,14 @@
     drawBoss();
 
     // the hero
+    if (G.rainbowT > 0 && !(G.rainbowT < 120 && Math.floor(T / 6) % 2 === 0)) {
+      const hx = p.x + p.w / 2, hy = p.y + p.h / 2;
+      HL.RAINBOW.forEach((col, i) => {
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(hx, hy, 22 + i * 3 + Math.sin(T * 0.2 + i) * 1.5, 0, TAU); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
     if (!(p.invuln > 0 && Math.floor(T / 4) % 2 === 0)) {
       const mode = p.mode === 'wall' ? 'wall' : p.mode === 'ceil' ? 'ceil' : p.rolling ? 'ball' : 'walk';
       let ox = p.x + p.w / 2, oy = p.y + p.h - 11;
@@ -795,6 +859,12 @@
     if (G.hasKey) { HL.drawKey(ctx, ix, 34, 0, 1); ix += 26; }
     if (G.hasGlide) { HL.drawDandelion(ctx, ix, 36, T, 0.75); ix += 26; }
     if (G.hasFirefly) HL.drawFirefly(ctx, ix, 34, T, 0.7);
+    if (G.rainbowT > 0) {
+      HL.drawRainbowHeart(ctx, 30, 76, T, 0.7);
+      const w = 150 * G.rainbowT / 600;
+      HL.roundRect(ctx, 48, 70, 154, 12, 6); ctx.fillStyle = 'rgba(31,21,16,0.7)'; ctx.fill();
+      HL.RAINBOW.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(50, 72 + i * 1.34, w, 1.5); });
+    }
     HL.text(ctx, G.level.name, VW / 2, 30, 18, '#f0e2c4');
     const b = G.boss;
     if (b && b.active && !b.dead) {

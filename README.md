@@ -22,6 +22,7 @@ Then go to http://localhost:8123.
 | Jump / swim up / glide | Space, ↑, W or Z | JUMP |
 | Roll into a ball | Shift, ↓, S or X (hold) | ROLL (hold) |
 | Let go of a mossy ceiling | Jump or Roll | JUMP or ROLL |
+| Climb a rainbow | Jump into it holding Jump, keep holding to climb; Roll climbs down | JUMP / ROLL |
 | Pause | P or Esc (Q in the pause menu goes to the map) | ❚❚ button |
 | Mute | M | Speaker button |
 | Skip a conversation or story | Esc | Skip button |
@@ -46,6 +47,7 @@ Then go to http://localhost:8123.
 - **Progress is saved** on the device: your name, unlocked levels, best berry count per level and lives.
 - **Moves:** run, jump, roll (smashes crumbly bark and knocks spiders flying), climb mossy walls, cling to and crawl along mossy ceilings, swim, and glide with a dandelion.
 - **Collectibles:** berries (50 = extra life), golden berries (+1 life), keys for hidden bonus rooms, dandelion glide and firefly glow power-ups.
+- **Rainbows** (in 1-2, 1-5, 1-7 and 1-8): climb up the arch to the rainbow heart at the top. It makes you invincible for 10 seconds: thorns can't hurt you and spiders go flying when you bump into them.
 - **Hazards:** bramble thorns and spiders that drop on silk threads. Spiders shake before they drop and fall on a steady rhythm, so you can time them.
 - **Puzzle doors (no hints, no skips):**
   - **Mazes** from 16×16 up to 22×22. From 1-2 on they are dark: you only see the paths near you and the ones you've already been down.
