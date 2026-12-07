@@ -466,9 +466,9 @@
         else { A.sfx('locked'); floater(d.x * TS + 16, d.y * TS - 14, 'Locked. There must be a key somewhere...'); }
       } else {
         S.puzzle.door = d;
-        S.puzzle.pz = d.kind === 'maze'
-          ? new HL.MazePuzzle(d.seed, d.size || 12)
-          : new HL.DotsPuzzle(d.seed, d.shape, d.count, d.decoys);
+        S.puzzle.pz = d.kind === 'maze' ? new HL.MazePuzzle(d.seed, d.size || 12, d)
+          : d.kind === 'link' ? new HL.LinkPuzzle(d.seed, d.size || 6)
+          : new HL.DotsPuzzle(d.seed, d.shape, d.count, d.decoys, d);
         setState(S.puzzle);
         return;
       }

@@ -56,7 +56,7 @@ window.HL = window.HL || {};
     // puzzle door 1: maze
     R(63, 2, 63, 12, '#');
     R(63, 13, 63, 14, 'D');
-    E('door', 63, 13, { kind: 'maze', seed: 1107, size: 14 });
+    E('door', 63, 13, { kind: 'maze', seed: 1107, size: 16 });
 
     // mossy ceiling over a wide thorn pit
     R(64, 2, 76, 10, '#');
@@ -89,7 +89,7 @@ window.HL = window.HL || {};
     R(124, 11, 125, 14, 'x');
     R(129, 2, 129, 12, '#');
     R(129, 13, 129, 14, 'J');
-    E('door', 129, 13, { kind: 'dots', seed: 2024 });
+    E('door', 129, 13, { kind: 'dots', seed: 2024, count: 28, decoys: 16 });
     E('checkpoint', 131, 14);
 
     // final run

@@ -47,7 +47,10 @@ Then go to http://localhost:8123.
 - **Moves:** run, jump, roll (smashes crumbly bark and knocks spiders flying), climb mossy walls, cling to and crawl along mossy ceilings, swim, and glide with a dandelion.
 - **Collectibles:** berries (50 = extra life), golden berries (+1 life), keys for hidden bonus rooms, dandelion glide and firefly glow power-ups.
 - **Hazards:** bramble thorns and spiders that drop on silk threads. Spiders shake before they drop and fall on a steady rhythm, so you can time them.
-- **Puzzle doors (no hints, no skips):** branching mazes from 14×14 up to 18×18, with the goal hidden somewhere along the edge, and join-the-dots pictures (woodlouse, leaf, toadstool, acorn) where a wrong dot snaps the thread.
+- **Puzzle doors (no hints, no skips):**
+  - **Mazes** from 16×16 up to 22×22. From 1-2 on they are dark: you only see the paths near you and the ones you've already been down.
+  - **Join the dots** pictures (woodlouse, leaf, toadstool, acorn) where a wrong dot snaps the thread. Later ones count in 2s, 3s or 5s, or backwards, and the fake dots have numbers too.
+  - **Join the colours:** draw a line from each coloured dot to its twin. Lines can't cross and every square must be used. Grids grow from 6×6 to 9×9.
 - **Lives and checkpoints:** 3 lives, game over at zero. Glowing mushrooms are checkpoints, all on solid ground.
 - **Cute on purpose:** big sparkly eyes, rosy cheeks, blinking, a sleepy "z z z" if you leave your woodlouse alone, squash-and-stretch jumps, little hearts when you pick up berries.
 - **Music** that changes from calm to tense near danger. All sound is generated in code, so there are no audio files.

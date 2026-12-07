@@ -571,6 +571,14 @@ window.HL = window.HL || {};
     c.strokeStyle = OUT; c.fillStyle = OUT; c.lineWidth = 1.5;
     if (kind === 'maze') {
       c.beginPath(); c.moveTo(cx - 5, cy - 5); c.lineTo(cx + 5, cy - 5); c.lineTo(cx + 5, cy + 2); c.moveTo(cx - 5, cy - 1); c.lineTo(cx + 1, cy - 1); c.lineTo(cx + 1, cy + 5); c.moveTo(cx - 5, cy + 5); c.lineTo(cx - 2, cy + 5); c.stroke();
+    } else if (kind === 'link') {
+      // two little coloured pairs joined up
+      c.lineWidth = 2;
+      c.strokeStyle = '#b4584b'; c.beginPath(); c.moveTo(cx - 4, cy - 4); c.lineTo(cx + 4, cy - 4); c.stroke();
+      c.strokeStyle = '#4f7aa6'; c.beginPath(); c.moveTo(cx - 4, cy + 4); c.lineTo(cx + 4, cy + 4); c.stroke();
+      for (const [dx, dy, col] of [[-4, -4, '#c46a5c'], [4, -4, '#c46a5c'], [-4, 4, '#5f87b0'], [4, 4, '#5f87b0']]) {
+        c.fillStyle = col; c.beginPath(); c.arc(cx + dx, cy + dy, 2.4, 0, TAU); c.fill();
+      }
     } else if (kind === 'dots') {
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; c.beginPath(); c.arc(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5, 1.2, 0, TAU); c.fill(); }
     } else {
