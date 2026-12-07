@@ -1256,7 +1256,8 @@
   };
 
   S.gameover = {
-    enter() { A.setMood('calm'); save.lives = 3; writeSave(); },
+    // refill the level's own count too, or backToMap would save it back as 1
+    enter() { A.setMood('calm'); G.lives = 3; save.lives = 3; writeSave(); },
     update() { updateEffects(); },
     draw() { drawWorld(); panel(['Game over', 'The log is a tough place, but your family is waiting.', 'You get 3 fresh lives.'], 'Tap or press Enter to go back to the map'); },
     onKey(code) { if (confirmKey(code)) backToMap(); },
